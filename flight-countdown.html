@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عد تنازلي — القاهرة ← الرياض</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d12;
+    --panel: #12161f;
+    --panel-edge: #232a3a;
+    --amber: #ffb100;
+    --amber-dim: #7a5a17;
+    --text: #e7e9ee;
+    --text-dim: #8992a3;
+    --done: #3ecf8e;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100vh;
+    background:
+      radial-gradient(1200px 500px at 50% -10%, rgba(255,177,0,0.06), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans Arabic', sans-serif;
+  }
+  .wrap{
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 20px 70px;
+  }
+  header{
+    text-align:center;
+    margin-bottom: 34px;
+  }
+  .route{
+    display:flex; align-items:center; justify-content:center;
+    gap:14px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: clamp(28px, 6vw, 40px);
+    font-weight:700;
+    letter-spacing: 1px;
+    color:var(--text);
+  }
+  .route .code{ color:var(--amber); }
+  .route .plane{
+    color:var(--text-dim);
+    font-size: 0.5em;
+    transform: scaleX(-1);
+  }
+  .date-line{
+    margin-top:10px;
+    color:var(--text-dim);
+    font-size:14px;
+    letter-spacing:0.5px;
+  }
+  .board-frame{
+    position:relative;
+    padding-inline-start: 26px;
+  }
+  .board-frame::before{
+    content:"";
+    position:absolute;
+    inset-inline-start: 6px;
+    top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(var(--panel-edge), var(--panel-edge));
+    background-repeat: repeat-y;
+  }
+  .leg{
+    position:relative;
+    margin-bottom: 18px;
+  }
+  .leg::before{
+    content:"";
+    position:absolute;
+    inset-inline-start: -26px;
+    top: 22px;
+    width: 14px; height:14px;
+    border-radius:50%;
+    background: var(--bg);
+    border: 2px solid var(--panel-edge);
+    z-index:2;
+  }
+  .leg.active::before{
+    border-color: var(--amber);
+    box-shadow: 0 0 0 4px rgba(255,177,0,0.15);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .leg.done::before{
+    border-color: var(--done);
+    background: var(--done);
+  }
+  @keyframes pulse{
+    0%,100%{ box-shadow: 0 0 0 4px rgba(255,177,0,0.15); }
+    50%{ box-shadow: 0 0 0 8px rgba(255,177,0,0.05); }
+  }
+  .card{
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 10px;
+    padding: 18px 20px;
+    transition: border-color .3s ease;
+  }
+  .leg.active .card{
+    border-color: var(--amber-dim);
+  }
+  .leg.done .card{
+    opacity: 0.55;
+  }
+  .card-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .card-title{
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .card-time{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .status-tag{
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight:600;
+  }
+  .leg.active .status-tag{
+    background: rgba(255,177,0,0.12);
+    color: var(--amber);
+  }
+  .leg.done .status-tag{
+    background: rgba(62,207,142,0.12);
+    color: var(--done);
+  }
+  .leg.pending .status-tag{
+    background: rgba(137,146,163,0.1);
+    color: var(--text-dim);
+  }
+  .flip-row{
+    display:flex;
+    gap: 8px;
+    direction: ltr;
+  }
+  .unit{
+    flex:1;
+    text-align:center;
+  }
+  .digits{
+    display:flex;
+    justify-content:center;
+    gap: 3px;
+  }
+  .digit{
+    background: #05070b;
+    border: 1px solid var(--panel-edge);
+    border-radius: 4px;
+    width: 100%;
+    min-width: 30px;
+    padding: 8px 0;
+    font-family:'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(18px, 4.4vw, 26px);
+    color: var(--amber);
+    position: relative;
+    overflow:hidden;
+  }
+  .leg.done .digit, .leg.pending .digit{
+    color: var(--text-dim);
+  }
+  .digit::after{
+    content:"";
+    position:absolute;
+    inset-inline-start:0; top:50%;
+    width:100%; height:1px;
+    background: rgba(0,0,0,0.5);
+  }
+  .unit-label{
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+  }
+  footer{
+    text-align:center;
+    margin-top: 30px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .leg.active::before{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="route">
+      <span class="code">CAI</span>
+      <span class="plane">✈</span>
+      <span class="code">RUH</span>
+    </div>
+    <div class="date-line">الأحد، ٢ أغسطس ٢٠٢٦</div>
+  </header>
+
+  <div class="board-frame" id="board"></div>
+
+  <footer>يُحدَّث تلقائيًا كل ثانية</footer>
+</div>
+
+<script>
+  const legs = [
+    {
+      id: "home",
+      title: "التحرك من المنزل",
+      time: "2026-08-02T03:00:00+02:00",
+      timeLabel: "٣:٠٠ صباحًا (توقيت القاهرة)"
+    },
+    {
+      id: "depart",
+      title: "تحرك الطائرة من مطار القاهرة",
+      time: "2026-08-02T07:35:00+02:00",
+      timeLabel: "٧:٣٥ صباحًا (توقيت القاهرة)"
+    },
+    {
+      id: "arrive",
+      title: "وصول الطائرة إلى مطار الرياض",
+      time: "2026-08-02T10:20:00+03:00",
+      timeLabel: "١٠:٢٠ صباحًا (توقيت الرياض)"
+    },
+    {
+      id: "exit",
+      title: "الخروج من مطار الرياض",
+      time: "2026-08-02T11:05:00+03:00",
+      timeLabel: "١١:٠٥ صباحًا تقريبًا (توقيت الرياض)"
+    }
+  ];
+
+  const board = document.getElementById("board");
+
+  legs.forEach(leg => {
+    const el = document.createElement("div");
+    el.className = "leg pending";
+    el.id = "leg-" + leg.id;
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">${leg.title}</div>
+            <div class="card-time">${leg.timeLabel}</div>
+          </div>
+          <div class="status-tag">قادم</div>
+        </div>
+        <div class="flip-row">
+          <div class="unit"><div class="digits" data-u="d"></div><div class="unit-label">يوم</div></div>
+          <div class="unit"><div class="digits" data-u="h"></div><div class="unit-label">ساعة</div></div>
+          <div class="unit"><div class="digits" data-u="m"></div><div class="unit-label">دقيقة</div></div>
+          <div class="unit"><div class="digits" data-u="s"></div><div class="unit-label">ثانية</div></div>
+        </div>
+      </div>
+    `;
+    board.appendChild(el);
+  });
+
+  function renderDigits(container, num, width){
+    const str = String(num).padStart(width, "0");
+    container.innerHTML = "";
+    for(const ch of str){
+      const d = document.createElement("div");
+      d.className = "digit";
+      d.textContent = ch;
+      container.appendChild(d);
+    }
+  }
+
+  function tick(){
+    const now = new Date();
+    let activeAssigned = false;
+
+    legs.forEach(leg => {
+      const target = new Date(leg.time);
+      const diff = target - now;
+      const el = document.getElementById("leg-" + leg.id);
+      const tag = el.querySelector(".status-tag");
+
+      if(diff <= 0){
+        el.className = "leg done";
+        tag.textContent = "تم ✓";
+        renderDigits(el.querySelector('[data-u="d"]'), 0, 2);
+        renderDigits(el.querySelector('[data-u="h"]'), 0, 2);
+        renderDigits(el.querySelector('[data-u="m"]'), 0, 2);
+        renderDigits(el.querySelector('[data-u="s"]'), 0, 2);
+        return;
+      }
+
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+
+      renderDigits(el.querySelector('[data-u="d"]'), days, 2);
+      renderDigits(el.querySelector('[data-u="h"]'), hours, 2);
+      renderDigits(el.querySelector('[data-u="m"]'), mins, 2);
+      renderDigits(el.querySelector('[data-u="s"]'), secs, 2);
+
+      if(!activeAssigned){
+        el.className = "leg active";
+        tag.textContent = "الأقرب";
+        activeAssigned = true;
+      } else {
+        el.className = "leg pending";
+        tag.textContent = "قادم";
+      }
+    });
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
