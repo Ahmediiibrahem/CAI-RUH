@@ -3,60 +3,193 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>عد تنازلي — القاهرة ← الرياض</title>
+<title>SV3320 — القاهرة ← الرياض</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg: #0a0d12;
-    --panel: #12161f;
-    --panel-edge: #232a3a;
-    --amber: #ffb100;
-    --amber-dim: #7a5a17;
-    --text: #e7e9ee;
-    --text-dim: #8992a3;
-    --done: #3ecf8e;
+    --green-deep: #063a2e;
+    --green: #0a5c46;
+    --green-light: #0e7a5c;
+    --gold: #c9a24b;
+    --gold-bright: #e6c874;
+    --sand: #f4efe3;
+    --ink: #0a120f;
+    --text: #f4efe3;
+    --text-dim: #a9c2b8;
+    --done: #6fcf97;
   }
   *{ box-sizing:border-box; }
   html,body{
     margin:0; padding:0; min-height:100vh;
-    background:
-      radial-gradient(1200px 500px at 50% -10%, rgba(255,177,0,0.06), transparent 60%),
-      var(--bg);
+    background: var(--green-deep);
     color:var(--text);
     font-family:'IBM Plex Sans Arabic', sans-serif;
+    position:relative;
+    overflow-x:hidden;
   }
+
+  /* ===== خلفية الطيران ===== */
+  .sky-bg{
+    position:fixed; inset:0; z-index:0;
+    background:
+      radial-gradient(1000px 600px at 80% -5%, rgba(230,200,116,0.10), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(14,122,92,0.30), transparent 60%),
+      linear-gradient(180deg, var(--green-deep) 0%, #042318 100%);
+    pointer-events:none;
+  }
+  .sky-bg svg{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+  }
+  .stars circle{ fill: rgba(244,239,227,0.35); }
+  .cloud-line{
+    stroke: rgba(244,239,227,0.06);
+    stroke-width:1.5;
+    fill:none;
+  }
+  .plane-outline{
+    stroke: rgba(230,200,116,0.18);
+    stroke-width: 1.4;
+    fill: none;
+  }
+  .plane-window-strip rect{
+    fill: rgba(244,239,227,0.05);
+  }
+  .plane-window-strip circle{
+    fill: rgba(230,200,116,0.10);
+  }
+  .emblem-mark{
+    stroke: rgba(230,200,116,0.14);
+    stroke-width: 1.2;
+    fill: none;
+  }
+
   .wrap{
-    max-width: 760px;
+    position:relative; z-index:1;
+    max-width: 780px;
     margin: 0 auto;
-    padding: 40px 20px 70px;
+    padding: 36px 18px 70px;
   }
-  header{
-    text-align:center;
-    margin-bottom: 34px;
+
+  /* ===== بطاقة الصعود (Boarding pass) ===== */
+  .pass{
+    background: linear-gradient(155deg, var(--green) 0%, var(--green-deep) 100%);
+    border: 1px solid rgba(230,200,116,0.35);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 30px;
+    position:relative;
+    box-shadow: 0 20px 40px -20px rgba(0,0,0,0.6);
   }
-  .route{
+  .pass::before{
+    content:"";
+    position:absolute;
+    inset-inline-start:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    border-radius: 14px 0 0 14px;
+  }
+  .pass-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    padding-inline-start: 14px;
+    margin-bottom: 16px;
+  }
+  .airline-mark{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .airline-mark .glyph{
+    width:34px; height:34px;
     display:flex; align-items:center; justify-content:center;
-    gap:14px;
-    font-family:'JetBrains Mono', monospace;
-    font-size: clamp(28px, 6vw, 40px);
-    font-weight:700;
-    letter-spacing: 1px;
-    color:var(--text);
   }
-  .route .code{ color:var(--amber); }
-  .route .plane{
-    color:var(--text-dim);
-    font-size: 0.5em;
-    transform: scaleX(-1);
+  .airline-mark .name{
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.5px;
+    color: var(--gold-bright);
+  }
+  .flight-no{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:2px;
+    color: var(--sand);
+    background: rgba(0,0,0,0.18);
+    padding: 5px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(230,200,116,0.25);
+  }
+  .pass-route{
+    padding-inline-start:14px;
+    display:flex; align-items:center; gap:16px;
+    margin-bottom: 18px;
+  }
+  .pass-route .code{
+    font-family:'JetBrains Mono', monospace;
+    font-size: clamp(26px,6vw,34px);
+    font-weight:700;
+    color:var(--sand);
+  }
+  .pass-route .path{
+    flex:1;
+    position:relative;
+    height:2px;
+    background: repeating-linear-gradient(90deg, rgba(230,200,116,0.5) 0 6px, transparent 6px 12px);
+  }
+  .pass-route .path .plane-ico{
+    position:absolute;
+    top:50%; left:50%;
+    transform: translate(-50%,-50%) scaleX(-1);
+    color: var(--gold-bright);
+    font-size:18px;
+    background: var(--green-deep);
+    padding: 0 4px;
+  }
+  .pass-route .city{
+    display:block;
+    font-size:11px;
+    color: var(--text-dim);
+    margin-top:4px;
+  }
+  .pass-divider{
+    border:none;
+    border-top: 1px dashed rgba(230,200,116,0.25);
+    margin: 0 14px 16px;
+  }
+  .passengers{
+    padding-inline-start:14px;
+    display:flex;
+    flex-wrap:wrap;
+    gap: 22px;
+  }
+  .passenger .label{
+    font-size:11px;
+    color: var(--text-dim);
+    letter-spacing:0.5px;
+    margin-bottom: 3px;
+  }
+  .passenger .name{
+    font-family:'JetBrains Mono', monospace;
+    font-size:15px;
+    font-weight:600;
+    color: var(--sand);
+    letter-spacing: 0.5px;
   }
   .date-line{
-    margin-top:10px;
+    padding-inline-start:14px;
+    margin-top:16px;
     color:var(--text-dim);
-    font-size:14px;
-    letter-spacing:0.5px;
+    font-size:13px;
   }
+
+  /* ===== لوحة العد التنازلي ===== */
   .board-frame{
     position:relative;
     padding-inline-start: 26px;
@@ -67,8 +200,7 @@
     inset-inline-start: 6px;
     top: 8px; bottom: 8px;
     width: 2px;
-    background: linear-gradient(var(--panel-edge), var(--panel-edge));
-    background-repeat: repeat-y;
+    background: rgba(230,200,116,0.18);
   }
   .leg{
     position:relative;
@@ -81,13 +213,13 @@
     top: 22px;
     width: 14px; height:14px;
     border-radius:50%;
-    background: var(--bg);
-    border: 2px solid var(--panel-edge);
+    background: var(--green-deep);
+    border: 2px solid rgba(230,200,116,0.25);
     z-index:2;
   }
   .leg.active::before{
-    border-color: var(--amber);
-    box-shadow: 0 0 0 4px rgba(255,177,0,0.15);
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 4px rgba(230,200,116,0.15);
     animation: pulse 1.6s ease-in-out infinite;
   }
   .leg.done::before{
@@ -95,22 +227,19 @@
     background: var(--done);
   }
   @keyframes pulse{
-    0%,100%{ box-shadow: 0 0 0 4px rgba(255,177,0,0.15); }
-    50%{ box-shadow: 0 0 0 8px rgba(255,177,0,0.05); }
+    0%,100%{ box-shadow: 0 0 0 4px rgba(230,200,116,0.15); }
+    50%{ box-shadow: 0 0 0 8px rgba(230,200,116,0.03); }
   }
   .card{
-    background: var(--panel);
-    border: 1px solid var(--panel-edge);
+    background: rgba(9,40,31,0.75);
+    backdrop-filter: blur(2px);
+    border: 1px solid rgba(230,200,116,0.15);
     border-radius: 10px;
     padding: 18px 20px;
     transition: border-color .3s ease;
   }
-  .leg.active .card{
-    border-color: var(--amber-dim);
-  }
-  .leg.done .card{
-    opacity: 0.55;
-  }
+  .leg.active .card{ border-color: rgba(230,200,116,0.5); }
+  .leg.done .card{ opacity: 0.5; }
   .card-head{
     display:flex;
     align-items:baseline;
@@ -119,10 +248,7 @@
     flex-wrap: wrap;
     gap: 6px;
   }
-  .card-title{
-    font-size: 16px;
-    font-weight: 600;
-  }
+  .card-title{ font-size: 16px; font-weight: 600; }
   .card-time{
     font-family:'JetBrains Mono', monospace;
     font-size: 13px;
@@ -134,35 +260,16 @@
     border-radius: 20px;
     font-weight:600;
   }
-  .leg.active .status-tag{
-    background: rgba(255,177,0,0.12);
-    color: var(--amber);
-  }
-  .leg.done .status-tag{
-    background: rgba(62,207,142,0.12);
-    color: var(--done);
-  }
-  .leg.pending .status-tag{
-    background: rgba(137,146,163,0.1);
-    color: var(--text-dim);
-  }
-  .flip-row{
-    display:flex;
-    gap: 8px;
-    direction: ltr;
-  }
-  .unit{
-    flex:1;
-    text-align:center;
-  }
-  .digits{
-    display:flex;
-    justify-content:center;
-    gap: 3px;
-  }
+  .leg.active .status-tag{ background: rgba(230,200,116,0.16); color: var(--gold-bright); }
+  .leg.done .status-tag{ background: rgba(111,207,151,0.14); color: var(--done); }
+  .leg.pending .status-tag{ background: rgba(169,194,184,0.1); color: var(--text-dim); }
+
+  .flip-row{ display:flex; gap: 8px; direction: ltr; }
+  .unit{ flex:1; text-align:center; }
+  .digits{ display:flex; justify-content:center; gap: 3px; }
   .digit{
-    background: #05070b;
-    border: 1px solid var(--panel-edge);
+    background: rgba(3,20,14,0.85);
+    border: 1px solid rgba(230,200,116,0.18);
     border-radius: 4px;
     width: 100%;
     min-width: 30px;
@@ -170,47 +277,121 @@
     font-family:'JetBrains Mono', monospace;
     font-weight: 700;
     font-size: clamp(18px, 4.4vw, 26px);
-    color: var(--amber);
+    color: var(--gold-bright);
     position: relative;
     overflow:hidden;
   }
-  .leg.done .digit, .leg.pending .digit{
-    color: var(--text-dim);
-  }
+  .leg.done .digit, .leg.pending .digit{ color: var(--text-dim); }
   .digit::after{
     content:"";
     position:absolute;
     inset-inline-start:0; top:50%;
     width:100%; height:1px;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.45);
   }
-  .unit-label{
-    margin-top: 6px;
-    font-size: 11px;
-    color: var(--text-dim);
-    letter-spacing: 0.5px;
-  }
-  footer{
-    text-align:center;
-    margin-top: 30px;
-    font-size: 12px;
-    color: var(--text-dim);
-  }
-  @media (prefers-reduced-motion: reduce){
-    .leg.active::before{ animation:none; }
-  }
+  .unit-label{ margin-top: 6px; font-size: 11px; color: var(--text-dim); letter-spacing: 0.5px; }
+
+  footer{ text-align:center; margin-top: 30px; font-size: 12px; color: var(--text-dim); }
+  @media (prefers-reduced-motion: reduce){ .leg.active::before{ animation:none; } }
 </style>
 </head>
 <body>
+
+<div class="sky-bg">
+  <svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
+    <g class="stars">
+      <circle cx="60" cy="60" r="1.4"/><circle cx="140" cy="120" r="1"/>
+      <circle cx="700" cy="80" r="1.6"/><circle cx="640" cy="200" r="1"/>
+      <circle cx="90" cy="300" r="1.2"/><circle cx="750" cy="320" r="1"/>
+      <circle cx="40" cy="500" r="1"/><circle cx="720" cy="560" r="1.4"/>
+      <circle cx="180" cy="700" r="1"/><circle cx="600" cy="760" r="1.2"/>
+      <circle cx="380" cy="40" r="1"/><circle cx="420" cy="850" r="1.3"/>
+    </g>
+    <!-- خطوط سحب أشبه بمسار طيران -->
+    <path class="cloud-line" d="M-50,180 C 150,140 300,220 500,160 S 800,120 900,160"/>
+    <path class="cloud-line" d="M-50,420 C 200,460 350,380 550,430 S 800,470 900,420"/>
+    <path class="cloud-line" d="M-50,680 C 180,640 340,700 520,650 S 800,620 900,660"/>
+
+    <!-- شكل هندسي مستوحى من علامة نخلة/جناح، أصلي وليس شعار الشركة -->
+    <g class="emblem-mark" transform="translate(600,720) scale(1.4)">
+      <path d="M0,60 C -6,20 -6,-10 0,-40 C 6,-10 6,20 0,60 Z"/>
+      <path d="M0,10 C -30,-6 -55,-4 -70,10 C -50,20 -22,20 0,26"/>
+      <path d="M0,10 C 30,-6 55,-4 70,10 C 50,20 22,20 0,26"/>
+      <path d="M0,-6 C -18,-18 -34,-18 -46,-8 C -30,0 -14,2 0,4"/>
+      <path d="M0,-6 C 18,-18 34,-18 46,-8 C 30,0 14,2 0,4"/>
+    </g>
+
+    <!-- طائرة صاعدة، خط تفصيلي -->
+    <g class="plane-outline" transform="translate(120,560) rotate(-24)">
+      <path d="M0,0 L170,0 L200,-14 L215,-8 L185,4 L215,16 L200,20 L170,8 L0,10
+               C -14,10 -14,-2 0,0 Z"/>
+      <path d="M60,4 L48,42 L64,42 L78,10"/>
+      <path d="M120,4 L136,42 L120,42 L104,10"/>
+      <g class="plane-window-strip">
+        <rect x="14" y="1" width="150" height="6" rx="2"/>
+        <circle cx="26" cy="4" r="1.6"/><circle cx="42" cy="4" r="1.6"/>
+        <circle cx="58" cy="4" r="1.6"/><circle cx="74" cy="4" r="1.6"/>
+        <circle cx="90" cy="4" r="1.6"/><circle cx="106" cy="4" r="1.6"/>
+        <circle cx="122" cy="4" r="1.6"/><circle cx="138" cy="4" r="1.6"/>
+      </g>
+    </g>
+
+    <!-- منظور من الداخل: صف نوافذ مقصورة -->
+    <g transform="translate(0,250)">
+      <g class="plane-window-strip">
+        <rect x="40" y="0" width="720" height="70" rx="30"/>
+        <circle cx="110" cy="35" r="22"/>
+        <circle cx="250" cy="35" r="22"/>
+        <circle cx="390" cy="35" r="22"/>
+        <circle cx="530" cy="35" r="22"/>
+        <circle cx="670" cy="35" r="22"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
 <div class="wrap">
-  <header>
-    <div class="route">
-      <span class="code">CAI</span>
-      <span class="plane">✈</span>
-      <span class="code">RUH</span>
+
+  <div class="pass">
+    <div class="pass-top">
+      <div class="airline-mark">
+        <svg class="glyph" viewBox="0 0 40 40">
+          <path d="M20,4 C16,14 16,26 20,36 C24,26 24,14 20,4 Z" fill="none" stroke="#e6c874" stroke-width="1.6"/>
+          <path d="M20,18 C8,14 2,16 -2,22 C6,24 14,24 20,26" fill="none" stroke="#e6c874" stroke-width="1.4" transform="translate(6,0)"/>
+          <path d="M20,18 C32,14 38,16 42,22 C34,24 26,24 20,26" fill="none" stroke="#e6c874" stroke-width="1.4" transform="translate(-6,0)"/>
+        </svg>
+        <span class="name">الخطوط السعودية</span>
+      </div>
+      <div class="flight-no">SV 3320</div>
     </div>
+
+    <div class="pass-route">
+      <div>
+        <span class="code">CAI</span>
+        <span class="city">القاهرة</span>
+      </div>
+      <div class="path"><span class="plane-ico">✈</span></div>
+      <div>
+        <span class="code">RUH</span>
+        <span class="city">الرياض</span>
+      </div>
+    </div>
+
+    <hr class="pass-divider">
+
+    <div class="passengers">
+      <div class="passenger">
+        <div class="label">المسافر الأول</div>
+        <div class="name">FATMA ABOZAID</div>
+      </div>
+      <div class="passenger">
+        <div class="label">المسافر الثاني</div>
+        <div class="name">YASSIN ELBARAKA</div>
+      </div>
+    </div>
+
     <div class="date-line">الأحد، ٢ أغسطس ٢٠٢٦</div>
-  </header>
+  </div>
 
   <div class="board-frame" id="board"></div>
 
@@ -219,30 +400,10 @@
 
 <script>
   const legs = [
-    {
-      id: "home",
-      title: "التحرك من المنزل",
-      time: "2026-08-02T03:00:00+02:00",
-      timeLabel: "٣:٠٠ صباحًا (توقيت القاهرة)"
-    },
-    {
-      id: "depart",
-      title: "تحرك الطائرة من مطار القاهرة",
-      time: "2026-08-02T07:35:00+02:00",
-      timeLabel: "٧:٣٥ صباحًا (توقيت القاهرة)"
-    },
-    {
-      id: "arrive",
-      title: "وصول الطائرة إلى مطار الرياض",
-      time: "2026-08-02T10:20:00+03:00",
-      timeLabel: "١٠:٢٠ صباحًا (توقيت الرياض)"
-    },
-    {
-      id: "exit",
-      title: "الخروج من مطار الرياض",
-      time: "2026-08-02T11:05:00+03:00",
-      timeLabel: "١١:٠٥ صباحًا تقريبًا (توقيت الرياض)"
-    }
+    { id:"home",    title:"التحرك من المنزل",                      time:"2026-08-02T03:00:00+02:00", timeLabel:"٣:٠٠ صباحًا (توقيت القاهرة)" },
+    { id:"depart",  title:"تحرك الطائرة من مطار القاهرة",          time:"2026-08-02T07:35:00+02:00", timeLabel:"٧:٣٥ صباحًا (توقيت القاهرة)" },
+    { id:"arrive",  title:"وصول الطائرة إلى مطار الرياض",          time:"2026-08-02T10:20:00+03:00", timeLabel:"١٠:٢٠ صباحًا (توقيت الرياض)" },
+    { id:"exit",    title:"الخروج من مطار الرياض",                 time:"2026-08-02T11:05:00+03:00", timeLabel:"١١:٠٥ صباحًا تقريبًا (توقيت الرياض)" }
   ];
 
   const board = document.getElementById("board");
