@@ -206,6 +206,28 @@
     position:relative;
     margin-bottom: 18px;
   }
+  .gap{
+    position:relative;
+    margin: -4px 0 18px;
+    padding-inline-start: 2px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color: var(--text-dim);
+    font-size:12px;
+  }
+  .gap .line{
+    flex:1;
+    height:1px;
+    background: repeating-linear-gradient(90deg, rgba(230,200,116,0.25) 0 5px, transparent 5px 10px);
+  }
+  .gap .amount{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    color: var(--gold);
+    letter-spacing: 0.3px;
+    white-space:nowrap;
+  }
   .leg::before{
     content:"";
     position:absolute;
@@ -430,6 +452,23 @@
       </div>
     `;
     board.appendChild(el);
+
+    const idx = legs.indexOf(leg);
+    if(idx < legs.length - 1){
+      const nextLeg = legs[idx + 1];
+      const diffMs = new Date(nextLeg.time) - new Date(leg.time);
+      const h = Math.floor(diffMs / 3600000);
+      const m = Math.round((diffMs % 3600000) / 60000);
+      let text = "";
+      if(h > 0) text += `${h} ساعة `;
+      if(m > 0) text += `${m} دقيقة`;
+      if(text === "") text = "٠ دقيقة";
+
+      const gap = document.createElement("div");
+      gap.className = "gap";
+      gap.innerHTML = `<span class="line"></span><span class="amount">+ ${text.trim()}</span><span class="line"></span>`;
+      board.appendChild(gap);
+    }
   });
 
   function renderDigits(container, num, width){
