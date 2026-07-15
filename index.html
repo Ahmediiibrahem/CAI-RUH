@@ -182,6 +182,12 @@
     color: var(--sand);
     letter-spacing: 0.5px;
   }
+  .passenger .seat{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color: var(--gold-bright);
+    margin-top: 3px;
+  }
   .date-line{
     padding-inline-start:14px;
     margin-top:16px;
@@ -313,6 +319,56 @@
   }
   .unit-label{ margin-top: 6px; font-size: 11px; color: var(--text-dim); letter-spacing: 0.5px; }
 
+  .baggage-note{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background: rgba(9,40,31,0.6);
+    border: 1px solid rgba(230,200,116,0.15);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 8px 0 20px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .baggage-note strong{ color: var(--gold-bright); }
+  .baggage-note .icon{ font-size:18px; }
+
+  .actions{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top: 4px;
+  }
+  .action-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(230,200,116,0.3);
+    background: rgba(9,40,31,0.6);
+    color: var(--sand);
+    font-family:'IBM Plex Sans Arabic', sans-serif;
+    font-size: 14px;
+    font-weight:600;
+    text-decoration:none;
+    cursor:pointer;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .action-btn:hover{
+    border-color: var(--gold-bright);
+    background: rgba(9,40,31,0.9);
+  }
+  .action-btn.whatsapp{
+    border-color: rgba(111,207,151,0.4);
+  }
+  .action-btn.whatsapp:hover{
+    border-color: var(--done);
+  }
+  .a-icon{ font-size:16px; }
+
   footer{ text-align:center; margin-top: 30px; font-size: 12px; color: var(--text-dim); }
   @media (prefers-reduced-motion: reduce){ .leg.active::before{ animation:none; } }
 </style>
@@ -405,10 +461,12 @@
       <div class="passenger">
         <div class="label">المسافر الأول</div>
         <div class="name">FATMA ABOZAID</div>
+        <div class="seat">مقعد 61A</div>
       </div>
       <div class="passenger">
         <div class="label">المسافر الثاني</div>
         <div class="name">YASSIN ELBARAKA</div>
+        <div class="seat">مقعد 61C</div>
       </div>
     </div>
 
@@ -417,15 +475,33 @@
 
   <div class="board-frame" id="board"></div>
 
+  <div class="baggage-note">
+    <span class="icon">🧳</span>
+    <span>الوزن المسموح لكل فرد: <strong>7 كجم</strong> شنطة يد + <strong>23 كجم</strong> شنطة مسجّلة (شحن)</span>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn whatsapp" id="shareBtn">
+      <span class="a-icon">📲</span> مشاركة الصفحة على واتساب
+    </button>
+    <a class="action-btn" id="trackBtn" href="#" target="_blank" rel="noopener">
+      <span class="a-icon">🛫</span> تتبّع حالة الرحلة SV3320
+    </a>
+    <a class="action-btn" id="weatherBtn" href="#" target="_blank" rel="noopener">
+      <span class="a-icon">🌤️</span> طقس الرياض الآن
+    </a>
+  </div>
+
   <footer>يُحدَّث تلقائيًا كل ثانية</footer>
 </div>
 
 <script>
   const legs = [
-    { id:"home",    title:"التحرك من المنزل",                      time:"2026-08-02T02:00:00+03:00", timeLabel:"٢:٠٠ صباحًا (توقيت القاهرة الصيفي)" },
-    { id:"depart",  title:"تحرك الطائرة من مطار القاهرة",          time:"2026-08-02T07:35:00+03:00", timeLabel:"٧:٣٥ صباحًا (توقيت القاهرة الصيفي)" },
-    { id:"arrive",  title:"وصول الطائرة إلى مطار الرياض",          time:"2026-08-02T10:20:00+03:00", timeLabel:"١٠:٢٠ صباحًا (توقيت الرياض)" },
-    { id:"exit",    title:"الخروج من مطار الرياض",                 time:"2026-08-02T11:05:00+03:00", timeLabel:"١١:٠٥ صباحًا تقريبًا (توقيت الرياض)" }
+    { id:"home",     title:"التحرك من المنزل",                      time:"2026-08-02T03:00:00+03:00", timeLabel:"٣:٠٠ صباحًا (توقيت القاهرة الصيفي)" },
+    { id:"boarding", title:"بداية صعود الركاب",                     time:"2026-08-02T06:50:00+03:00", timeLabel:"٦:٥٠ صباحًا تقريبًا · البوابة: سيتم التحديد يوم السفر" },
+    { id:"depart",   title:"تحرك الطائرة من مطار القاهرة",          time:"2026-08-02T07:35:00+03:00", timeLabel:"٧:٣٥ صباحًا (توقيت القاهرة الصيفي)" },
+    { id:"arrive",   title:"وصول الطائرة إلى مطار الرياض",          time:"2026-08-02T10:20:00+03:00", timeLabel:"١٠:٢٠ صباحًا (توقيت الرياض)" },
+    { id:"exit",     title:"الخروج من مطار الرياض",                 time:"2026-08-02T11:05:00+03:00", timeLabel:"١١:٠٥ صباحًا تقريبًا (توقيت الرياض)" }
   ];
 
   const board = document.getElementById("board");
@@ -525,6 +601,22 @@
 
   tick();
   setInterval(tick, 1000);
+
+  // ===== زرار مشاركة واتساب =====
+  document.getElementById("shareBtn").addEventListener("click", () => {
+    const pageUrl = window.location.href;
+    const msg = `تابعوا معانا كاونت داون رحلة سفتنا ✈️ SV3320 من القاهرة للرياض:\n${pageUrl}`;
+    const waUrl = "https://wa.me/?text=" + encodeURIComponent(msg);
+    window.open(waUrl, "_blank");
+  });
+
+  // ===== زرار تتبع الرحلة =====
+  document.getElementById("trackBtn").href =
+    "https://www.flightradar24.com/data/flights/sv3320";
+
+  // ===== زرار طقس الرياض =====
+  document.getElementById("weatherBtn").href =
+    "https://www.windy.com/24.713/46.675?24.713,46.675,10";
 </script>
 </body>
 </html>
